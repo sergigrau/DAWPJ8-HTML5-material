@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Audio API</title>
+  <link rel="stylesheet" href="css/estils.css">
+  <script src="js/M18_webaudio.js" defer></script>
+  <style>
+    label { display: block; margin: 1rem 0 .25rem; }
+    input[type="range"] { max-width: 100%; width: 28rem; }
+    button { margin: 1rem .5rem 1rem 0; }
+    canvas { border: 1px solid #888; display: block; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Web Audio API</h1>
+    <p>Construeix un graf d’àudio amb OscillatorNode, GainNode i AnalyserNode.</p>
+
+    <label for="frequencia">Freqüència: <output id="valorFrequencia">440 Hz</output></label>
+    <input id="frequencia" type="range" min="100" max="1000" value="440" step="1">
+
+    <label for="formaOna">Forma d’ona</label>
+    <select id="formaOna">
+      <option value="sine">Sinus</option>
+      <option value="square">Quadrada</option>
+      <option value="sawtooth">Dent de serra</option>
+      <option value="triangle">Triangular</option>
+    </select>
+
+    <label for="volum">Volum: <output id="valorVolum">0.05</output></label>
+    <input id="volum" type="range" min="0" max="0.2" value="0.05" step="0.01">
+
+    <p>
+      <button id="iniciar" type="button" disabled>Inicia el so</button>
+      <button id="aturar" type="button" disabled>Atura el so</button>
+    </p>
+    <canvas id="visualitzacio" width="600" height="180" aria-label="Visualització de la forma d’ona d’àudio"></canvas>
+    <p id="estat" role="status" aria-live="polite">Comprovant compatibilitat...</p>
+  </main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /*
  * programa que mostra com es pot treballar amb l'API canvas amb animacions
- * @version 2.0
- * date 19.10.2020
+ * @version 3.0
+ * date 26.11.2026
  * format del document UTF-8
  *
  * CHANGELOG
@@ -24,18 +24,32 @@ Executa una funció especificada per funció dins de delay milisegundos.
 requestAnimationFrame(callback)
 Comunica al navegador que deseas inicia una animació i requereix que el navegador anomeni a les funcions específiques per actualitzar la mateixa abans de la següent escena.
  */
-let sol = new Image();
-let lluma = new Image();
-let terra = new Image();
-function iniciar(){
-  sol.src = '../imatges/Canvas_sun.png';
-  lluma.src = '../imatges/Canvas_moon.png';
-  terra.src = '../imatges/Canvas_earth.png';
+const sol = new Image();
+const lluma = new Image();
+const terra = new Image();
+let animacioIniciada = false;
+
+Promise.all([sol, lluma, terra].map((imatge, index) => {
+  const recursos = ['imatges/Canvas_sun.png', 'imatges/Canvas_moon.png', 'imatges/Canvas_earth.png'];
+  return new Promise((resolve, reject) => {
+    imatge.addEventListener('load', resolve, { once: true });
+    imatge.addEventListener('error', () => reject(new Error(`No s’ha pogut carregar ${recursos[index]}.`)), { once: true });
+    imatge.src = recursos[index];
+  });
+})).then(() => {
+  animacioIniciada = true;
   window.requestAnimationFrame(dibuixar);
-}
+}).catch(error => {
+  document.getElementById('suport').textContent = error.message;
+});
 
 function dibuixar() {
-  let ctx = document.getElementById('canvas').getContext('2d');
+  if (!animacioIniciada) return;
+  const ctx = document.getElementById('canvas').getContext('2d');
+  if (!ctx) {
+    document.getElementById('suport').textContent = 'Aquest navegador no suporta Canvas 2D.';
+    return;
+  }
 
   ctx.globalCompositeOperation = 'destination-over';
   ctx.clearRect(0,0,300,300); // limpiar canvas
@@ -46,8 +60,8 @@ function dibuixar() {
   ctx.translate(150,150);
 
   // La terra
-  let temps = new Date();
-  let t= parseInt(document.getElementById('t').value);
+  const temps = new Date();
+  const t = Number(document.getElementById('t').value);
   ctx.rotate( ((2*Math.PI)/t)*temps.getSeconds() + ((2*Math.PI)/(t*1000))*temps.getMilliseconds() );
   ctx.translate(105,0);
   ctx.fillRect(0,-12,50,24); // ombra
@@ -68,7 +82,5 @@ function dibuixar() {
  
   ctx.drawImage(sol,0,0,300,300);
 
-  window.requestAnimationFrame(dibuixar); //es repeteix cada 60 fps i permet interaccions
+  window.requestAnimationFrame(dibuixar);
 }
-
-iniciar();

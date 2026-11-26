@@ -1,98 +1,75 @@
-/*
- * aplicació node.js que fa us de SSE, per generar un push al client
- * @author sergi.grau@fje.edu
- * @version 1.0
- * date 21.02.2017
- * format del document UTF-8
- *
- * CHANGELOG
- * 21.02.2017
- * - aplicació node.js que fa us de SSE, per generar un push al client
- *
- * NOTES
- * ORIGEN
- * Desenvolupament en entorn client. Escola del clot
- */
+const http = require('node:http');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
 
-var http = require('http');
-var url = require('url');
-var sys = require('util');
-var fs = require('fs');
-var nombres = [];
+const port = Number(process.env.PORT) || 8888;
+const pagePath = path.join(__dirname, 'M11_server_sent_events.html');
+const cssPath = path.join(__dirname, 'css', 'estils.css');
 
-http.createServer(function (req, res) {
+const server = http.createServer(async (request, response) => {
+  const requestUrl = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
 
-	var pathname = url.parse(req.url).pathname;
+  if (request.method !== 'GET') {
+    response.writeHead(405, { Allow: 'GET' });
+    response.end('Method not allowed');
+    return;
+  }
 
-	if (req.headers.accept && req.headers.accept == 'text/event-stream') {
-		if (req.url == '/events') {
-			sendSSE(req, res);
-		} else {
-			res.writeHead(404);
-			res.end();
-		}
-	}
-	else if (pathname == '/css/estils.css') {
-		res.writeHead(200, {
-			"Content-Type": "text/html; charset=utf-8"
-		});
+  if (requestUrl.pathname === '/events') {
+    sendSSE(response);
+    return;
+  }
 
-		fs.readFile('./css/estils.css', function (err, sortida) {
-			res.writeHead(200, {
-				'Content-Type': 'text/css'
-			});
+  try {
+    if (requestUrl.pathname === '/css/estils.css') {
+      response.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      response.end(await readFile(cssPath));
+      return;
+    }
 
-			res.write(sortida);
-			res.end();
-		});
-	}
-	else {
-		res.writeHead(200, {
-			'Content-Type': 'text/html'
-		});
-		res.write(fs.readFileSync(__dirname + '/M11_server_sent_events.html'));
-		res.end();
-	}
-}).listen(8888);
+    if (requestUrl.pathname === '/' || requestUrl.pathname === '/M11_server_sent_events.html') {
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      response.end(await readFile(pagePath));
+      return;
+    }
 
-function sendSSE(req, res) {
-	res.writeHead(200, {
-		'Content-Type': 'text/event-stream',
-		'Cache-Control': 'no-cache',
-		'Connection': 'keep-alive'
-	});
-	var id = (new Date()).toLocaleTimeString();
-	// envia un SSE cada 5 segons
-	var id = setInterval(function () {
-		constructSSE(res, id, nombrePrimitiva());
-		console.log(nombres.length);
-		if (nombres.length == 6)
-			clearInterval(id);
-	}, 500);
+    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Not found');
+  } catch (error) {
+    console.error('Error servint un fitxer:', error);
+    if (!response.headersSent) response.writeHead(500);
+    response.end('Internal server error');
+  }
+});
+
+server.listen(port, () => {
+  console.log(`Servidor SSE disponible a http://localhost:${port}`);
+});
+
+function sendSSE(response) {
+  response.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive'
+  });
+  response.flushHeaders();
+
+  const nombres = new Set();
+  let eventId = 0;
+  const timer = setInterval(() => {
+    let nombre;
+    do {
+      nombre = Math.floor(Math.random() * 49) + 1;
+    } while (nombres.has(nombre));
+
+    nombres.add(nombre);
+    response.write(`id: ${++eventId}\ndata: ${nombre}\n\n`);
+
+    if (nombres.size === 6) {
+      clearInterval(timer);
+      response.end();
+    }
+  }, 1000);
+
+  response.on('close', () => clearInterval(timer));
 }
-
-function constructSSE(res, id, data) {
-	res.write('id: ' + id + '\n');
-	res.write("data: " + data + '\n\n');
-}
-
-function nombrePrimitiva() {
-	var n;
-	do (
-		n = Math.ceil(Math.random() * 49)
-	)
-	while (estaContingut(n));
-
-	nombres.push(n);
-
-	return n;
-}
-
-function estaContingut(n) {
-	for (i in nombres) {
-		if (nombres[i] == n)
-			return true;
-	}
-	return false;
-}
-

@@ -11,18 +11,24 @@
 
 <body>
     <main>
-        <h1> AppCache API </h1>
+        <h1> Service Worker API</h1>
+        <p id="estat" role="status">Registrant el service worker...</p>
         <a href="./M01_semantic.html">semàntic</a>
         <a href="./M03_audio.html">audio</a>
-        <a href="./M05_geolocalitzacio.html">geolocalització</a> -> semantic si offline
+        <a href="./M05_geolocalitzacio.html">geolocalització</a>
     </main>
         <script>
             if('serviceWorker' in navigator){
-                navigator.serviceWorker.register('service-worker.js')
-                .then(reg => console.log('Service Worker registrat:', reg.scope))
-                .catch(err => console.warn('Error registrant Service Worker:', err));
+                navigator.serviceWorker.register('./M09_service-worker.js')
+                .then(reg => {
+                    document.getElementById('estat').textContent = `Service worker actiu a ${reg.scope}`;
+                })
+                .catch(err => {
+                    document.getElementById('estat').textContent = `No s'ha pogut registrar el service worker: ${err.message}`;
+                    console.error('Error registrant el service worker:', err);
+                });
             } else {
-                console.warn('Service Workers no suportat en aquest navegador.');
+                document.getElementById('estat').textContent = 'Aquest navegador no suporta Service Workers.';
             }
         </script>
 </body>

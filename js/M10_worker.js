@@ -35,7 +35,7 @@ function gestorMissatge(e) {
                 "alcada" : e.data.alcada,
                 "iniciX" : e.data.iniciX
             });
-            enviarEstat("acabat efecte en el rang: " + e.data.iniciX + "-" + (e.data.amplada + e.data.iniciX));
+            postMessage({ "tipus": "complete" });
             break;
         default:
             enviarEstat("Worker: " + e.data);

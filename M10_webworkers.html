@@ -6,12 +6,12 @@
 	<meta charset="utf-8" />
 	<meta name="author" content="sergi.grau@fje.edu" />
 	<link rel="stylesheet" type="text/css" href="css/estils.css">
-	<script type="text/javascript" src="js/M10_webworkers.js"></script>
+	<script src="js/M10_webworkers.js" defer></script>
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 
 <body>
-	<main></main>
+	<main>
 	<h1> Web Workers API </h1>
 	<p id="status">
 		El teu navegador no suporta HTML5 Web Workers.
@@ -22,7 +22,7 @@
 	<button id="atura" disabled>
 		atura Workers
 	</button>
-	<button onclick="document.location = document.location;">
+	<button id="recarregar" type="button">
 		Recarregar
 	</button>
 	<label for="comptador">Nombre de Workers</label>

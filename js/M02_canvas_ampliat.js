@@ -1,8 +1,8 @@
 /*
  * programa que mostra com es pot treballar amb l'API canvas
  * @author sergi.grau@fje.edu
- * @version 2.0
- * date 19.01.2017
+ * @version 3.0
+ * date 26.11.2026
  * format del document UTF-8
  *
  * CHANGELOG
@@ -15,22 +15,21 @@
  */
 
 
-window.onload = function(){
-    
+window.addEventListener('load', function () {
     const gespa = new Image();
-    gespa.src = "../imatges/imgres.jpeg";
-    gespa.onload = function() {
-        dibuixar();
-    }
+    gespa.src = 'imatges/imgres.jpeg';
     const sorra = new Image();
-    sorra.src = "../imatges/sand.jpeg";
-
-    try {
-        document.createElement("canvas").getContext("2d");
-        //window.addEventListener("load", dibuixar, true);
-    } catch (e) {
-        document.getElementById("suport").innerHTML = "HTML5 Canvas no suportat.";
-    }
+    sorra.src = 'imatges/sand.jpeg';
+    let imatgesCarregades = 0;
+    [gespa, sorra].forEach(imatge => {
+        imatge.addEventListener('load', () => {
+            imatgesCarregades++;
+            if (imatgesCarregades === 2) dibuixar();
+        }, { once: true });
+        imatge.addEventListener('error', () => {
+            document.getElementById('suport').textContent = `No s’ha pogut carregar ${imatge.src}.`;
+        }, { once: true });
+    });
 
     function dibuixarArbre(context) {
 
@@ -82,8 +81,11 @@ window.onload = function(){
 
     function dibuixar() {
         const canvas = document.getElementById('exercici');
-        if(canvas.getContext) {
-            const context = canvas.getContext('2d');
+        const context = canvas.getContext('2d');
+        if (!context) {
+            document.getElementById('suport').textContent = 'Aquest navegador no suporta Canvas 2D.';
+            return;
+        }
 
             //context.drawImage(gespa, 0, 0, 300, 300);
             context.fillStyle = context.createPattern(gespa, 'repeat');
@@ -159,8 +161,6 @@ window.onload = function(){
             context.fillText('Canvas!', 200, 60, 400);
             context.restore();
 
-        }
-
     }
-     }
+});
     

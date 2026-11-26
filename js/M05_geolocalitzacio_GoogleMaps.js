@@ -1,64 +1,47 @@
-/*
- * programa que mostra com es pot treballar amb l'API geolocalitzacio
- * @author sergi.grau@fje.edu
- * @version 1.0
- * date 19.01.2017
- * format del document UTF-8
- *
- * CHANGELOG
- * 19.01.2017
- * - programa que mostra com es pot treballar amb l'API geolocalitzacio
- *
- * NOTES
- * ORIGEN
- * Desenvolupament en entorn client. Escola del clot
- */
+async function iniciar() {
+  const estat = document.getElementById('estat');
+  if (!window.google?.maps?.importLibrary) {
+    estat.textContent = 'Carrega Google Maps JavaScript API amb una clau vàlida abans d’iniciar aquest exemple.';
+    return;
+  }
+  if (!navigator.geolocation) {
+    estat.textContent = 'Aquest navegador no suporta la geolocalització.';
+    return;
+  }
 
-let trackerId = 0;
-let geocoder;
-let usuari = {};
-let mapa = {};
+  try {
+    const [{ Map }, { AdvancedMarkerElement }, { Geocoder }] = await Promise.all([
+      google.maps.importLibrary('maps'),
+      google.maps.importLibrary('marker'),
+      google.maps.importLibrary('geocoding')
+    ]);
 
-function iniciar() {
-  geocoder = new google.maps.Geocoder();
-    if (navigator.geolocation) {
-    const geolocalitzacio = navigator.geolocation;
-    geolocalitzacio.getCurrentPosition(function (pos) {
-      const latLng = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
-      const opts = {
-        zoom: 12,
-        center: latLng,
-        mapTypeId: google.maps.MapTypeId.ROADMAP
+    navigator.geolocation.getCurrentPosition(async position => {
+      const location = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude
       };
-      mapa = new google.maps.Map(document.getElementById("mapa"), opts);
-      usuari = new google.maps.Marker({
-        position: latLng,
-        map: mapa,
-        title: "Tu!"
+      const map = new Map(document.getElementById('mapa'), {
+        center: location,
+        zoom: 15,
+        mapId: 'DEMO_MAP_ID'
       });
-      mostrarLocalitzacio(pos);
-    });
-  }
-}
+      new AdvancedMarkerElement({ map, position: location, title: 'La teva ubicació' });
+      estat.textContent = 'Ubicació trobada.';
 
-function mostrarLocalitzacio(pos) {
-  const latLng = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
-  if (geocoder) {
-    geocoder.geocode({
-      'latLng': latLng
-    }, function (results, status) {
-      if (status == google.maps.GeocoderStatus.OK) {
-        if (results[1]) {
-          alert(results[1].formatted_address);
-        }
+      try {
+        const { results } = await new Geocoder().geocode({ location });
+        if (results[0]) estat.textContent = results[0].formatted_address;
+      } catch (error) {
+        estat.textContent = `No s’ha pogut obtenir l’adreça: ${error.message}`;
       }
-    });
+    }, error => {
+      estat.textContent = `No s’ha pogut obtenir la ubicació: ${error.message}`;
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  } catch (error) {
+    estat.textContent = `No s’ha pogut inicialitzar Google Maps: ${error.message}`;
+    console.error('Error inicialitzant Google Maps:', error);
   }
 }
 
-function stopTracking() {
-  if (trackerId) {
-    navigator.geolocation.clearWatch(trackerId);
-  }
-}
-window.addEventListener("load", iniciar, true);
+window.addEventListener('load', iniciar, { once: true });

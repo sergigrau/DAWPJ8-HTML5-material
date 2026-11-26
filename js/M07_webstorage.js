@@ -1,8 +1,8 @@
 /*
  * programa que mostra com es pot treballar amb l'API webstorage
  * @author sergi.grau@fje.edu
- * @version 2.0
- * date 05.12.2016
+ * @version 3.0
+ * date 26.11.2026
  * format del document UTF-8
  *
  * CHANGELOG
@@ -13,38 +13,46 @@
  * ORIGEN
  * Desenvolupament en entorn client. Escola del clot
  */
-const emmagatzematge = {
-    taula: document.getElementById('taula'),
-    desar: function() {
-        localStorage.setItem(document.getElementById('nom').value,
-            document.getElementById('nota').value);
-        emmagatzematge.esborrarTaula();
-        emmagatzematge.mostrar();
-    },
-    mostrar: function() {
+document.addEventListener('DOMContentLoaded', () => {
+    const taula = document.getElementById('taula');
+    const nom = document.getElementById('nom');
+    const nota = document.getElementById('nota');
+    const estat = document.getElementById('estat');
+
+    function mostrar() {
+        taula.replaceChildren();
         for (let i = 0; i < localStorage.length; i++) {
-            const fila = taula.insertRow(0);
-            fila.insertCell(0).innerHTML = localStorage.key(i);
-            fila.insertCell(1).innerHTML = localStorage.getItem(localStorage.key(i));
-        };
-    },
-    esborrarTaula: function() {
-        while (taula.rows.length > 0) {
-            taula.deleteRow(0);
+            const clau = localStorage.key(i);
+            const fila = taula.insertRow();
+            fila.insertCell().textContent = clau;
+            fila.insertCell().textContent = localStorage.getItem(clau);
         }
-    },
-    esborrarItem: function() {
-        localStorage.removeItem(document.getElementById('nom').value);
-        emmagatzematge.esborrarTaula();
-        emmagatzematge.mostrar();
-    },
-    netejar: function() {
-        localStorage.clear();
-        emmagatzematge.esborrarTaula();
-        emmagatzematge.mostrar();
     }
-}
-document.getElementById('desar').addEventListener('click', emmagatzematge.desar, false);
-document.getElementById('esborrar').addEventListener('click', emmagatzematge.esborrarItem, false);
-document.getElementById('netejar').addEventListener('click', emmagatzematge.netejar, false);
-emmagatzematge.mostrar();
+
+    function executar(accio) {
+        try {
+            accio();
+            mostrar();
+            estat.textContent = '';
+        } catch (error) {
+            estat.textContent = `No s’ha pogut actualitzar l’emmagatzematge: ${error.message}`;
+            console.error('Error de Web Storage:', error);
+        }
+    }
+
+    document.getElementById('desar').addEventListener('click', () => {
+        if (!nom.value.trim() || nota.value === '') {
+            estat.textContent = 'Introdueix un nom i una nota.';
+            return;
+        }
+        executar(() => localStorage.setItem(nom.value.trim(), nota.value));
+    });
+    document.getElementById('esborrar').addEventListener('click', () => executar(() => {
+        localStorage.removeItem(nom.value.trim());
+    }));
+    document.getElementById('netejar').addEventListener('click', () => executar(() => {
+        localStorage.clear();
+    }));
+
+    executar(() => {});
+});

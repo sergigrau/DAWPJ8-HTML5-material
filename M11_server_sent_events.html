@@ -12,13 +12,30 @@
 <body>
   <main>
     <h1> Server Sent Events API </h1>
-    <script>
-      var source = new EventSource('/events');
-      source.onmessage = function (e) {
-        document.body.innerHTML += e.data + '<br>';
-      };
-    </script>
+    <ol id="missatges" aria-live="polite"></ol>
+    <p id="estat" role="status">Connectant...</p>
   </main>
+  <script>
+    const missatges = document.getElementById('missatges');
+    const estat = document.getElementById('estat');
+    const source = new EventSource('/events');
+
+    source.addEventListener('open', () => {
+      estat.textContent = 'Connexió establerta.';
+    });
+    source.addEventListener('message', event => {
+      const element = document.createElement('li');
+      element.textContent = event.data;
+      missatges.appendChild(element);
+      if (missatges.childElementCount === 6) {
+        source.close();
+        estat.textContent = 'S’han rebut sis nombres.';
+      }
+    });
+    source.addEventListener('error', () => {
+      estat.textContent = 'SSE desconnectat; el navegador intentarà reconnectar-se.';
+    });
+  </script>
 </body>
 
 </html>

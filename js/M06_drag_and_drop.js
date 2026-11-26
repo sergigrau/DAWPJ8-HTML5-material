@@ -2,8 +2,8 @@
  * programa que mostra com es pot treballar amb l'API D&D
  * es un programa que permet jugar al 3 en ratlla
  * @author sergi.grau@fje.edu
- * @version 2.0
- * date 25.12.2016
+ * @version 3.0
+ * date 26.11.2026
  * format del document UTF-8
  *
  * CHANGELOG
@@ -33,14 +33,18 @@
      }
 
      function gestionarIniciDrag(ev) {
-         ev.dataTransfer.setData("imatge", ev.target.id);
+         ev.dataTransfer.setData('text/plain', ev.target.id);
      }
 
      function gestionarDrop(ev) {
          ev.preventDefault();
-         const data = ev.dataTransfer.getData("imatge");
-         if (this.childNodes.length < 1) {
-             ev.target.appendChild(document.getElementById(data).cloneNode(true));
+         const imatgeId = ev.dataTransfer.getData('text/plain');
+         const imatgeOriginal = document.getElementById(imatgeId);
+         if (imatgeOriginal && ev.currentTarget.childElementCount === 0) {
+             const imatge = imatgeOriginal.cloneNode(true);
+             imatge.removeAttribute('id');
+             imatge.draggable = false;
+             ev.currentTarget.appendChild(imatge);
          }
 
      }

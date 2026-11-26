@@ -1,114 +1,112 @@
-/*
- * programa que mostra com es pot treballar amb Firebase
- * @author sergi.grau@fje.edu
- * @version 1.0
- * date 10.05.2021
- * format del document UTF-8
- *
- * CHANGELOG
- * date 10.05.2021
- * - https://firebase.google.com/docs/firestore/
- *
- * NOTES
- * ORIGEN
- * Desenvolupament en entorn client. Escola del clot
- */
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  getFirestore,
+  query,
+  setDoc,
+  where,
+  writeBatch
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
-    apiKey: "",
-    authDomain: "daw21-2f51e.firebaseapp.com",
-    projectId: "daw21-2f51e",
-    storageBucket: "<completa amb el teu id>.appspot.com",
-    messagingSenderId: "<completa amb el teu id>",
-    appId: "<completa amb el teu id>"
+  apiKey: '',
+  authDomain: 'daw21-2f51e.firebaseapp.com',
+  projectId: 'daw21-2f51e',
+  storageBucket: '<completa amb el teu id>.appspot.com',
+  messagingSenderId: '<completa amb el teu id>',
+  appId: '<completa amb el teu id>'
 };
-// inicialitzar Firebase
-firebase.initializeApp(firebaseConfig);
-let db = firebase.firestore();
 
+const db = getFirestore(initializeApp(firebaseConfig));
+const usuaris = collection(db, 'usuaris');
+const taula = document.getElementById('taula');
+const nom = document.getElementById('nom');
+const nota = document.getElementById('nota');
+const estat = document.getElementById('estat');
 
-const emmagatzematge = {
-    taula: document.getElementById('taula'),
-    desar: function () {
-        /* Aquesta és una opció que genera un ID propi
-                db.collection("usuaris")add({
-                    nom: document.getElementById('nom').value,
-                    nota:  document.getElementById('nota').value
-                
-                })
-                    .then((docRef) => {
-                        console.log("Document escrit amb ID: ", docRef.id);
-                    })
-                    .catch((error) => {
-                        console.error("Error afegint document: ", error);
-                    });
-        */
-        db.collection("usuaris").doc(document.getElementById('nom').value).set({
-            nom: document.getElementById('nom').value,
-            nota: parseInt(document.getElementById('nota').value)
-        })
-            .then(() => {
-                console.log("Document desat!");
-            })
-            .catch((error) => {
-                console.error("Error escrivint document: ", error);
-            });
-        emmagatzematge.esborrarTaula();
-        emmagatzematge.mostrar();
-    },
-    mostrar: function () {
-        
-        db.collection("usuaris").get().then((querySnapshot) => {
-            querySnapshot.forEach((doc) => {
-                const fila = taula.insertRow(0);
-                fila.insertCell(0).innerHTML = doc.id;
-                fila.insertCell(1).innerHTML = doc.data().nota;
-            });
-        });
-            
-    },
-    esborrarTaula: function () {
-        while (taula.rows.length > 0) {
-            taula.deleteRow(0);
-        }
-    },
-    esborrarItem: function () {
-        db.collection("usuaris").doc(document.getElementById('nom').value).delete().then(() => {
-            console.log("Document esborrat!");
-        }).catch((error) => {
-            console.error("Error esborrant document: ", error);
-        });
-        emmagatzematge.esborrarTaula();
-        emmagatzematge.mostrar();
-    },
-    netejar: function () {
-        db.collection("usuaris").get().then((querySnapshot) => {
-            querySnapshot.forEach((doc) => {
-                db.collection("usuaris").doc(doc.id).delete().then(() => {
-                    console.log("Document esborrat!");
-                }).catch((error) => {
-                    console.error("Error esborrant document: ", error);
-                });
-            });
-        });
-        emmagatzematge.esborrarTaula();
-        emmagatzematge.mostrar();
-    },
-    filtrar: function () {
-        emmagatzematge.esborrarTaula();
-        db.collection("usuaris").where("nota", ">", parseInt(document.getElementById('nota').value)).
-        get().then((querySnapshot) => {
-            querySnapshot.forEach((doc) => {
-                console.log(doc.id);
-                const fila = taula.insertRow(0);
-                fila.insertCell(0).innerHTML = doc.id;
-                fila.insertCell(1).innerHTML = doc.data().nota;
-            });
-        });
-    }
+function mostrarError(accio, error) {
+  estat.textContent = `Error en ${accio}: ${error.message}`;
+  console.error(`Error en ${accio}:`, error);
 }
-document.getElementById('desar').addEventListener('click', emmagatzematge.desar, false);
-document.getElementById('esborrar').addEventListener('click', emmagatzematge.esborrarItem, false);
-document.getElementById('netejar').addEventListener('click', emmagatzematge.netejar, false);
-document.getElementById('filtrar').addEventListener('click', emmagatzematge.filtrar, false);
-emmagatzematge.mostrar();
+
+function afegirFila(id, dades) {
+  const fila = taula.insertRow();
+  fila.insertCell().textContent = id;
+  fila.insertCell().textContent = dades.nota;
+}
+
+async function mostrarDocuments(documentsPromise = getDocs(usuaris)) {
+  try {
+    const snapshot = await documentsPromise;
+    taula.replaceChildren();
+    snapshot.forEach(document => afegirFila(document.id, document.data()));
+  } catch (error) {
+    mostrarError('la lectura de documents', error);
+  }
+}
+
+function validarEntrada() {
+  const nomAlumne = nom.value.trim();
+  const notaAlumne = Number(nota.value);
+  if (!nomAlumne || nota.value === '' || !Number.isFinite(notaAlumne)) {
+    estat.textContent = 'Introdueix un nom i una nota vàlida.';
+    return null;
+  }
+  return { nom: nomAlumne, nota: notaAlumne };
+}
+
+document.getElementById('desar').addEventListener('click', async () => {
+  const alumne = validarEntrada();
+  if (!alumne) return;
+  try {
+    await setDoc(doc(usuaris, encodeURIComponent(alumne.nom)), alumne);
+    estat.textContent = 'Document desat.';
+    await mostrarDocuments();
+  } catch (error) {
+    mostrarError('el desament del document', error);
+  }
+});
+
+document.getElementById('esborrar').addEventListener('click', async () => {
+  const nomAlumne = nom.value.trim();
+  if (!nomAlumne) {
+    estat.textContent = 'Introdueix el nom que vols esborrar.';
+    return;
+  }
+  try {
+    await deleteDoc(doc(usuaris, encodeURIComponent(nomAlumne)));
+    estat.textContent = 'Document esborrat.';
+    await mostrarDocuments();
+  } catch (error) {
+    mostrarError('l’esborrament del document', error);
+  }
+});
+
+document.getElementById('netejar').addEventListener('click', async () => {
+  try {
+    const snapshot = await getDocs(usuaris);
+    for (let inici = 0; inici < snapshot.docs.length; inici += 500) {
+      const batch = writeBatch(db);
+      snapshot.docs.slice(inici, inici + 500).forEach(document => batch.delete(document.ref));
+      await batch.commit();
+    }
+    estat.textContent = 'Col·lecció buidada.';
+    await mostrarDocuments();
+  } catch (error) {
+    mostrarError('la neteja de la col·lecció', error);
+  }
+});
+
+document.getElementById('filtrar').addEventListener('click', async () => {
+  if (nota.value === '' || !Number.isFinite(Number(nota.value))) {
+    estat.textContent = 'Introdueix una nota vàlida per filtrar.';
+    return;
+  }
+  const consulta = query(usuaris, where('nota', '>', Number(nota.value)));
+  await mostrarDocuments(getDocs(consulta));
+});
+
+mostrarDocuments();

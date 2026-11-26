@@ -1,60 +1,51 @@
-/*
- * programa que mostra com es pot treballar amb l'API audio
- * @author sergi.grau@fje.edu
- * @version 2.0
- * date 19.01.2017
- * format del document UTF-8
- *
- * CHANGELOG
- * 19.01.2017
- * - programa que mostra com es pot treballar amb l'API audio
- * 23.01.2026 actualització codi bones pràctiques
- * NOTES
- * ORIGEN
- * Desenvolupament en entorn client. Escola del clot
- */
+document.addEventListener('DOMContentLoaded', () => {
+  const media = document.getElementById('media');
+  const botoEstat = document.getElementById('estat');
+  const temps = document.getElementById('temps');
+  const mediaError = document.getElementById('mediaError');
 
-window.onload = function () {
-  document.getElementById('estat').addEventListener('click', canviaEstat, true);
-  document.getElementById('inici').addEventListener('click', anarInici, true);
-  document.getElementById('final').addEventListener('click', anarFinal, true);
-  const media = document.getElementById("media");
-  const estat = document.getElementById("estat");
-  const temps = document.getElementById("temps");
-  inici();
+  if (!media || !botoEstat || !temps || !mediaError) return;
 
+  const formatarTemps = segons => {
+    if (!Number.isFinite(segons)) return '0:00';
+    const minuts = Math.floor(segons / 60);
+    const segonsRestants = Math.floor(segons % 60).toString().padStart(2, '0');
+    return `${minuts}:${segonsRestants}`;
+  };
 
-  function inici() {
-    media.addEventListener("load", function () {
-      media.play();
-      temps.innerHTML = media.duration;
+  const actualitzarEstat = () => {
+    botoEstat.textContent = media.paused ? 'Reproducció' : 'Pausa';
+  };
 
-    });
-  }
-
-  function canviaEstat() {
+  botoEstat.addEventListener('click', async () => {
     if (media.paused) {
-      media.play();
-      estat.innerHTML = "Pausa";
+      try {
+        await media.play();
+      } catch (error) {
+        mediaError.textContent = `No s’ha pogut reproduir el fitxer multimèdia: ${error.message}`;
+        console.error('No s’ha pogut reproduir el fitxer multimèdia:', error);
+      }
     } else {
       media.pause();
-      estat.innerHTML = "Reproducció";
     }
-  }
+    actualitzarEstat();
+  });
 
-  function anarInici() {
+  document.getElementById('inici')?.addEventListener('click', () => {
     media.currentTime = 0;
-  }
+  });
 
-  function anarFinal() {
-    media.currentTime = media.duration;
-  }
+  document.getElementById('final')?.addEventListener('click', () => {
+    if (Number.isFinite(media.duration)) media.currentTime = media.duration;
+  });
 
-  setInterval(mostraTemps, 1000);
-
-  function mostraTemps() {
-    temps.innerHTML = media.currentTime;
-  }
-}
-
-
+  media.addEventListener('timeupdate', () => {
+    temps.textContent = formatarTemps(media.currentTime);
+  });
+  media.addEventListener('play', actualitzarEstat);
+  media.addEventListener('pause', actualitzarEstat);
+  media.addEventListener('ended', actualitzarEstat);
+  media.addEventListener('error', () => {
+    mediaError.textContent = 'No s’ha pogut carregar el fitxer multimèdia.';
+  });
+});

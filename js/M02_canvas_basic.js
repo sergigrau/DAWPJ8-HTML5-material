@@ -1,8 +1,8 @@
 /*
  * programa que mostra com es pot treballar amb l'API canvas
  * @author sergi.grau@fje.edu
- * @version 2.0
- * date 19.01.2017
+ * @version 3.0
+ * date 26.11.2026
  * format del document UTF-8
  *
  * CHANGELOG
@@ -14,20 +14,17 @@
  * Desenvolupament en entorn client. Escola del clot
  */
 
- window.onload = function(){
+window.addEventListener('load', function () {
 
     const gespa = new Image();
-    gespa.src = "../imatges/imgres.jpeg";
+    gespa.src = "imatges/imgres.jpeg";
     gespa.onload = function() {
         dibuixar();
-    }
-    try {
-        document.createElement("canvas").getContext("2d");
-        //window.addEventListener("load", dibuixar, true);
-    } catch (e) {
-        document.getElementById("suport").innerHTML = "HTML5 Canvas no suportat.";
-    }
-    
+    };
+    gespa.onerror = function () {
+        document.getElementById('suport').textContent = 'No s’ha pogut carregar la textura.';
+    };
+
     function dibuixarArbre(context) {
     
         context.beginPath();
@@ -76,8 +73,11 @@
     
     function dibuixar() {
         const canvas = document.getElementById('area');
-        if(canvas.getContext) {
-            const context = canvas.getContext('2d');
+        const context = canvas.getContext('2d');
+        if (!context) {
+            document.getElementById('suport').textContent = 'Aquest navegador no suporta Canvas 2D.';
+            return;
+        }
     
             //context.drawImage(gespa, 0, 0, 300, 300);
             context.fillStyle = context.createPattern(gespa, 'repeat');
@@ -109,7 +109,6 @@
             dibuixarCami(context);
             context.stroke();
             context.restore();
-        }
-    
+
     }
- }
+});

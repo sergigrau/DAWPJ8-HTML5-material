@@ -7,26 +7,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="author" content="sergi.grau@fje.edu" />
   <link rel="stylesheet" type="text/css" href="css/estils.css">
-  <script type="text/javascript" src="js/M03_media.js" defer></script>
+  <script type="module" src="js/M03_audio.js"></script>
 </head>
 
 <body>
   <main>
     <h1>Audio API</h1>
-    <audio id="media">
-      <source src="media/johann_sebastian_bach_air.ogg">
-      <source src="media/johann_sebastian_bach_air.mp3">
+    <audio id="media" preload="metadata">
+      <source src="media/johann_sebastian_bach_air.ogg" type="audio/ogg">
+      <source src="media/johann_sebastian_bach_air.mp3" type="audio/mpeg">
     </audio>
     <button id="estat">
       Reproducció
     </button>
-    <button id="inici" onclick="anarInici()">
+    <button id="inici" type="button">
       Inici
     </button>
-    <button id="final" onclick="anarFinal()">
+    <button id="final" type="button">
       Final
     </button>
-    <label id="temps">0</label>
+    <output id="temps" aria-live="off">0:00</output>
+    <p id="mediaError" role="status" aria-live="polite"></p>
   </main>
 </body>
 

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File System Access API</title>
+  <link rel="stylesheet" href="css/estils.css">
+  <script src="js/M17_file_system_access.js" defer></script>
+  <style>
+    textarea { box-sizing: border-box; display: block; min-height: 18rem; width: min(100%, 48rem); }
+    button { margin: 0 .5rem .5rem 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>File System Access API</h1>
+    <p>Obre i desa un fitxer de text. El navegador demana accés només quan tries un fitxer o una ubicació.</p>
+    <p id="fitxerActual">Cap fitxer obert.</p>
+    <p>
+      <button id="obrir" type="button" disabled>Obre un fitxer</button>
+      <button id="desar" type="button" disabled>Desa</button>
+      <button id="desarCom" type="button" disabled>Desa com...</button>
+    </p>
+    <label for="contingut">Contingut del fitxer</label>
+    <textarea id="contingut" spellcheck="false" disabled></textarea>
+    <p id="estat" role="status" aria-live="polite">Comprovant compatibilitat...</p>
+  </main>
+</body>
+</html>

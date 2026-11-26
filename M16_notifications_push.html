@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications i Push API</title>
+  <link rel="stylesheet" href="css/estils.css">
+  <script src="js/M16_notifications_push.js" defer></script>
+  <style>
+    label { display: block; margin: 1rem 0; }
+    input { max-width: 100%; width: 32rem; }
+    button { margin: 0 .5rem .5rem 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Notifications i Push API</h1>
+    <p>Les notificacions requereixen permís explícit. Push necessita un servidor que enviï missatges amb la clau privada VAPID.</p>
+
+    <button id="permetre" type="button" disabled>Demana permís</button>
+    <button id="notificar" type="button" disabled>Mostra una notificació local</button>
+
+    <section aria-labelledby="push-title">
+      <h2 id="push-title">Subscripció Push</h2>
+      <label for="clauVapid">Clau pública VAPID de l’aplicació</label>
+      <input id="clauVapid" type="text" autocomplete="off" spellcheck="false"
+        placeholder="Enganxa aquí la clau pública VAPID">
+      <p><button id="subscriure" type="button" disabled>Subscriu-me</button>
+        <button id="cancelSubscriure" type="button" disabled>Cancel·la la subscripció</button></p>
+      <p>No es mostra ni es desa l’endpoint de subscripció. Cal enviar-lo de manera segura al servidor perquè pugui enviar notificacions.</p>
+    </section>
+
+    <p id="estat" role="status" aria-live="polite">Comprovant compatibilitat...</p>
+  </main>
+</body>
+</html>

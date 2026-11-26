@@ -3,8 +3,8 @@
  * Utilitza l'API File i FileReader per mostrar metadades, previsualitzacions
  * i contingut de fitxers arrossegats o seleccionats
  * 
- * @version 1.0
- * date 21.01.2026
+ * @version 3.0
+ * date 26.11.2026
  * @author sergi.grau@fje.edu
 
  */
@@ -44,7 +44,7 @@
    * @param {FileList|Array<File>} files
    */
   function gestionarFitxers(files){
-    llistaFitxers.innerHTML = '';
+    llistaFitxers.replaceChildren();
     Array.from(files).forEach(file => mostraFitxer(file));
   }
 

@@ -6,8 +6,9 @@
   <meta charset="utf-8" />
   <meta name="author" content="sergi.grau@fje.edu" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script type="text/javascript" src="js/M03_media.js"></script>
-      <link rel="stylesheet" type="text/css" href="css/estils.css">
+  <link rel="stylesheet" href="css/estils.css">
+  <script src="js/M03_media.js" defer></script>
+  <script src="js/M04_video.js" defer></script>
 
 </head>
 
@@ -15,21 +16,25 @@
   <main>
     <h1>Video API</h1>
 
-    <video id="media" autobuffer="true" width="400px" height="300px">
-      <source src="https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4">
+    <video id="media" preload="metadata" width="400" height="300" controls playsinline>
+      <source src="https://media.w3.org/2010/05/bunny/trailer.mp4" type="video/mp4">
+      <source src="media/big_buck_bunny.ogv" type="video/ogg">
     </video>
 
     <button id="estat">
       Reproducció
     </button>
-    <button id="inici" onclick="anarInici()">
+    <button id="inici" type="button">
       Inici
     </button>
-    <button id="final" onclick="anarFinal()">
+    <button id="final" type="button">
       Final
     </button>
 
-    <label id="temps">0</label>
+    <output id="temps" aria-live="off">0:00</output>
+    <p id="mediaError" role="status" aria-live="polite"></p>
+    <canvas id="timeline" width="400" height="300" aria-label="Miniatures del vídeo; selecciona'n una per cercar"></canvas>
+    <p id="estatVideo" role="status"></p>
 
   </main>
 </body>

@@ -2,8 +2,8 @@
  * programa que mostra com es pot treballar amb l'API web workers
  * manipula una imatge en segon pla
  * @author sergi.grau@fje.edu
- * @version 2.0
- * date 21.02.2017
+ * @version 3.0
+ * date 26.11.2026
  * format del document UTF-8
  *
  * CHANGELOG
@@ -18,15 +18,18 @@ const imageURL = "imatges/html5.jpeg";
 let imatge;
 let ctx;
 const workers = [];
+let workersCompletats = 0;
 
 /**
  * Registra un missatge a la secció de sortida de la pàgina.
- * @param {string} s - Text a mostrar al log (pot contenir HTML bàsic).
+ * @param {string} s - Text a mostrar al log.
  * @returns {void}
  */
 function log(s) {
     const sortida = document.getElementById("sortida");
-    sortida.innerHTML = s + "<br>" + sortida.innerHTML;
+    const missatge = document.createElement('p');
+    missatge.textContent = s;
+    sortida.prepend(missatge);
 }
 
 /**
@@ -57,14 +60,15 @@ function iniciarWorker(src) {
  * @returns {void}
  */
 function iniciarEfecte() {
-    const comptador = parseInt(document.getElementById("comptador").value);
-    const width = imatge.width / comptador;
+    const comptador = Number.parseInt(document.getElementById("comptador").value, 10);
+    const ampladaBase = Math.floor(imatge.width / comptador);
+    workersCompletats = 0;
     for (let i = 0; i < comptador; i++) {
         const worker = iniciarWorker("js/M10_worker.js");
         worker.index = i;
-        worker.width = width;
+        worker.width = i === comptador - 1 ? imatge.width - i * ampladaBase : ampladaBase;
         workers[i] = worker;
-        enviarTascaEfecte(worker, i, width);
+        enviarTascaEfecte(worker, i, worker.width);
     }
     assignarEstatExecucio(true);
 }
@@ -98,6 +102,7 @@ function stopBlur() {
     for (let i = 0; i < workers.length; i++) {
         workers[i].terminate();
     }
+    workers.length = 0;
     assignarEstatExecucio(false);
 }
 
@@ -124,7 +129,14 @@ function gestorMissatge(e) {
                 dadesImatge.data[i] = val;
             }
             ctx.putImageData(dadesImatge, e.data.iniciX, 0);
-            enviarTascaEfecte(e.target, e.target.index, e.target.width);
+            break;
+        case ("complete"):
+            workersCompletats++;
+            if (workersCompletats === workers.length) {
+                workers.forEach(worker => worker.terminate());
+                workers.length = 0;
+                assignarEstatExecucio(false);
+            }
             break;
         default:
             break;
@@ -139,6 +151,9 @@ function gestorMissatge(e) {
  */
 function gestorError(e) {
     log("error: " + e.message);
+    workers.forEach(worker => worker.terminate());
+    workers.length = 0;
+    assignarEstatExecucio(false);
 }
 
 /**
@@ -156,10 +171,12 @@ function carregarDadesImatge(url) {
         canvas.width = imatge.width;
         canvas.height = imatge.height;
         ctx.drawImage(imatge, 0, 0);
-        window.imgdata = ctx.getImageData(0, 0, imatge.width, imatge.height);
-        n = ctx.createImageData(imatge.width, imatge.height);
         assignarEstatExecucio(false);
         log("imatge carregada: " + imatge.width + "x" + imatge.height + " pixels");
+    };
+    imatge.onerror = function () {
+        document.getElementById("status").textContent = "No s’ha pogut carregar la imatge.";
+        log("error carregant la imatge");
     };
 }
 
@@ -171,9 +188,10 @@ function carregarDadesImatge(url) {
 function carregar() {
     log("carregant dades imatge");
     if (typeof (Worker) !== "undefined") {
-        document.getElementById("status").innerHTML = "El teu navegador suporta HTML5 Web Workers";
+        document.getElementById("status").textContent = "El teu navegador suporta Web Workers.";
         document.getElementById("atura").onclick = stopBlur;
         document.getElementById("inici").onclick = iniciarEfecte;
+        document.getElementById("recarregar").onclick = () => window.location.reload();
         carregarDadesImatge(imageURL);
         document.getElementById("inici").disabled = true;
         document.getElementById("atura").disabled = true;
